@@ -91,6 +91,34 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/icd-copy` (`@workspace/icd-copy`)
+
+Medscape Journal Club landing page — a responsive debate page about asymptomatic aortic stenosis. Cloned from the reference at icd-debates-cardio.replit.app.
+
+- **App ID**: `icd-copy` (in `kubeconfig.json`)
+- **Frontend**: React + Vite + Tailwind CSS
+- **Fonts**: EB Garamond (headings), Roboto (body)
+- **Key Components**:
+  - `src/components/Header.tsx` — Medscape-branded top nav
+  - `src/components/HeroSection.tsx` — Article title with pill badge
+  - `src/components/DebateSection.tsx` — YES/NO debate arguments with color-coded cards
+  - `src/components/QNASection.tsx` — Voting poll with 3 choices, shows results after voting
+  - `src/components/CommentsSection.tsx` — Discussion with replies, likes, sorting, pagination
+  - `src/components/ReferencesSection.tsx` — Academic references and related articles
+  - `src/components/Footer.tsx` — Medscape footer links
+  - `src/components/AdPlaceholder.tsx` — Ad slot placeholders
+  - `src/lib/qnaConfig.ts` — Question/choice IDs, debate content, API config
+- **QNA Integration**:
+  - Local preview: POST to `/api/mock-save`
+  - Production: Client-side POST to Medscape API (`api.medscape.com`)
+  - Env vars: `VITE_QNA_API_BASE_URL`, `VITE_SITE_ID`, `VITE_FORM_ID`, `VITE_QUESTIONNAIRE_ID`
+- **API Mock Routes** (in api-server):
+  - `POST /api/mock-save` — Dummy QNA save
+  - `GET/POST /api/poll/:debateId/vote` — Poll vote
+  - `GET /api/poll/:debateId/stats` — Poll statistics
+  - `GET/POST /api/comments/:debateId` — Comments CRUD
+  - `POST /api/comments/:commentId/like` — Like comment
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
