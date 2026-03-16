@@ -1,0 +1,17 @@
+node_modules
+dist
+.git
+.cache
+.config
+.local
+.replit
+.DS_Store
+*.tar.gz
+.env
+.env.local
+.env.production
+.env.staging
+attached_assets
+template-reference.html
+generated-icon.png
+replit.md
