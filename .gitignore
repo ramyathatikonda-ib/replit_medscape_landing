@@ -44,6 +44,23 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
+# Environment files
+.env
+.env.*
+
 # Replit
+.replit
+.replitignore
+.npmrc
 .cache/
 .local/
+.agents/
+.canvas/
+artifacts/
+replit.md
+replit_agent/
+attached_assets/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+tsconfig.base.json
+tsconfig.json
