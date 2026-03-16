@@ -1,0 +1,122 @@
+Objective
+---------
+Create a responsive, production-ready landing page for a digital "Medscape Journal Club" based on the provided GitHub template and company default repo template. The page should let physicians read an expert analysis of a journal article, answer Q&A. Follow the design, API integration, accessibility, and export instructions below exactly.
+
+Important starting rules - DO NOT SKIP
+------------------------
+1. Use the company default git repo template (the workspace default) that contains company-specific configuration files. Do NOT delete or modify those company config files or remove any commented lines in them.
+2. Use the GitHub template repository https://github.com/ramyathatikonda/replit_medscape_template as the visual & code base. Merge your work on top of that template — do not remove any lines from the template files, including commented lines.
+3. Keep all new code self-contained in a feature branch (see Branch & PR guidance below).
+4. Do not commit secrets. Use env variables for keys/tokens.
+
+Deliverable
+-----------
+Ask for a App Name from the user?
+Use the given appname in the kubeconfig.json - appId section.
+
+—-------------------- PRODUCT REQUIREMENTS GO HERE—--------------------
+
+
+Clone the page https://icd-debates-cardio.replit.app/
+
+
+—-------------------- END OF PRODUCT REQUIREMENTS—--------------------
+
+
+Discussion Questions / QNA Integration - (If Applicable)
+-------------------------------------
+Primary requirements:
+Question  : Should we intervene early in asymptomatic aortic stenosis?
+Choices : Yes, with TAVR or SAVR
+	    Yes, with SAVR favored over TAVR
+	    No, clinical surveillance is more appropriate
+
+
+Always create a Unique Question Id and Choice Ids.
+	
+How to post responses: local testing vs production (updated)
+- Local testing (Replit preview): perform a dummy post to confirm UI flow. The dummy endpoint should be an internal mock (e.g., POST to /api/mock-save which returns success and stores nothing).
+
+NON Replit Version : (Page hosted on non Replit sites)
+  - Because the final product will be hosted behind medscape.com, QNA responses should POST directly from the client (browser) to the Medscape save endpoint in production (i.e., client-side POST to the Medscape API).
+  - Client-side direct POST advantages: same-origin cookies/auth, no extra proxy latency, simpler flow for publish behind medscape.com.
+      1. Input validation & error handling must be robust on the client; show inline success/error messages and retry guidance.
+  - Client Side post  - THIS SHOULD NOT BE SERVER SIDE
+  - Example production payload structure (ensure IDs/formId are set correctly from the loaded form):
+    {
+      "formId":"1",
+      "questionResponses":[{"questionId":"639223","choiceId":"1975099"}],
+      "questionnaireId":"75654",
+      "siteId":2001
+    }
+  - For reference (client-side cURL example if needed):
+    curl 'https://api.medscape.com/servicegateway/v2/auth/qnaservice/save/userresponse?aggregated=true' \
+    -H 'accept: application/json' \
+    --data-raw '{"formId":"1","questionResponses":[{"questionId":"639223","choiceId":"1975099"}],"questionnaireId":"75654","siteId":2001}'
+
+Implementation details for QNA:
+- Client:
+  - On submit, validate client-side and:
+    - Local preview: POST to /api/mock-save (dummy).
+    - Non Preview: POST directly to the Medscape save endpoint (client-side) 
+  - Show inline success / error messages. Provide clear UX for pending/network states.
+  - .env.example must list these variables without real secrets. Prod - api.medscape.com , staging - api.staging.medscape.com & QA - api.qa01.medscape.com
+
+
+
+
+
+Branching, PR & Review
+----------------------
+- Create a feature branch: feature/medscape-{APP_NAME}
+- Push branch to the repo.
+- Open a PR against main with:
+  - Summary of changes
+  - How to run locally (commands)
+  - Any env vars required (.env.example)
+  - Screenshots of desktop & mobile previews
+  - Test steps to validate QNA and comments (including how to run mock endpoints)
+  - Note the production posting behavior (client-side direct POST) and any CORS/auth dependencies required for production.
+
+Final Export & GitHub Push Instructions (after review)
+------------------------------------------------------
+ASK FOR PUSH APPROVAL IN CHAT 
+
+After the preview has been reviewed and approved, follow these steps to export to the company GitHub repository:
+1. Remove any Replit-specific runtime code or references. Examples to check:
+   - .replit file (do not leave any dev-only references to Replit-specific endpoints)
+   - Replit-only env references in code
+   - Any workspace URLs or preview-only scripts
+2. Ensure .gitignore contains no secrets; ensure secrets are not committed.
+3. Ensure company config files required from the default template remain intact.
+4. Commit all changes to your feature branch and squash/clean commits if requested by the review team.
+5. Add the production GitHub remote (example):
+   git remote add origin https://github.com/ramyathatikonda-ib/replit_medscape_landing.git
+   git checkout -b feature/{APP_NAME}
+   git push -u origin feature/{APP_NAME}
+6. Open a Pull Request in the GitHub repository following the company PR template and tagging appropriate reviewers.
+7. Once PR approved, merge to main (or follow company merge policy) and create a release tag if required.
+
+Acceptance Criteria (what the reviewer will check)
+--------------------------------------------------
+- Uses the provided template and keeps all commented lines in template files unchanged.
+- Visual fidelity: header, pill, article title (EB Garamond), cards, colors, spacing, and mobile stacking match the spec.
+- QNA form loads from the Medscape API endpoint and renders dynamically in the UI.
+- QNA submit flow:
+  - Works locally with the dummy endpoint (POST to /api/mock-save).
+  - In production, client-side POSTs directly to Medscape save endpoint when hosted behind medscape.com (or uses the documented server-side forwarding fallback if direct POST is blocked). This behavior must be documented in the README/PR.
+- Comments section works end-to-end with the mock persistence endpoint.
+- Readme or PR includes instructions to wire production tokens and endpoints, CORS expectations, and CSRF/auth notes.
+- No Replit-specific runtime code or references remain in the final pushed code.
+- All changes committed and pushed to the company GitHub repo per the steps above.
+
+Docs & Handover
+---------------
+- Include a README fragment in the feature folder that:
+  - Explains how the QNA form is rendered from the API.
+  - Describes the production client-side POST requirement and the fallback proxy option. Explain CORS and CSRF expectations.
+  - Shows example payloads for POST (the cURL above).
+  - Lists env vars required and where to set them for production (.env.example).
+  - Shows where ad units are injected and how to replace placeholders with real ad code.
+  - Includes a security checklist for client-side posting (cookies, CSRF, no tokens in JS).
+
